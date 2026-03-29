@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Registration</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --ink: #0f0f0f;
+    --paper: #faf8f3;
+    --accent: #c8402f;
+    --accent2: #2b5278;
+    --muted: #888;
+    --border: #d6d1c4;
+    --field-bg: #fff;
+    --radius: 4px;
+  }
+
+  body {
+    background: var(--paper);
+    font-family: 'DM Sans', sans-serif;
+    color: var(--ink);
+    min-height: 100vh;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 60px 16px;
+  }
+
+  .page-wrap {
+    width: 100%;
+    max-width: 780px;
+  }
+
+  /* ── Header ── */
+  .form-header {
+    display: flex;
+    align-items: flex-end;
+    gap: 24px;
+    margin-bottom: 40px;
+    border-bottom: 2px solid var(--ink);
+    padding-bottom: 20px;
+  }
+
+  .badge {
+    width: 64px;
+    height: 64px;
+    background: var(--accent);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .badge svg { width: 32px; height: 32px; fill: #fff; }
+
+  .header-text { flex: 1; }
+
+  .header-text h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(26px, 5vw, 40px);
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.5px;
+  }
+
+  .header-text p {
+    margin-top: 6px;
+    font-size: 13px;
+    color: var(--muted);
+    font-weight: 300;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .year-tag {
+    font-family: 'Playfair Display', serif;
+    font-size: 36px;
+    color: var(--border);
+    font-weight: 700;
+    line-height: 1;
+    user-select: none;
+  }
+
+  /* ── Avatar upload (top of form) ── */
+  .avatar-row {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    margin-bottom: 36px;
+    padding: 20px 24px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--field-bg);
+  }
+
+  .avatar-preview {
+    width: 88px;
+    height: 88px;
+    border-radius: 50%;
+    border: 2px solid var(--border);
+    object-fit: cover;
+    background: #f0ece3;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .avatar-preview img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: none;
+  }
+
+  .avatar-preview svg { width: 36px; height: 36px; fill: var(--border); }
+
+  .avatar-info { flex: 1; }
+
+  .avatar-info label {
+    display: inline-block;
+    padding: 9px 18px;
+    background: var(--ink);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 500;
+    border-radius: var(--radius);
+    cursor: pointer;
+    transition: background .2s;
+    letter-spacing: 0.03em;
+  }
+
+  .avatar-info label:hover { background: var(--accent); }
+
+  .avatar-info small {
+    display: block;
+    margin-top: 8px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  #avatarInput { display: none; }
+
+  /* ── Grid ── */
+  .grid2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+
+  @media (max-width: 560px) { .grid2 { grid-template-columns: 1fr; } }
+
+  .span2 { grid-column: span 2; }
+  @media (max-width: 560px) { .span2 { grid-column: span 1; } }
+
+  /* ── Field ── */
+  .field { display: flex; flex-direction: column; gap: 7px; }
+
+  .field > label {
+    font-size: 11px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+  }
+
+  .field > label span { color: var(--accent); }
+
+  input[type="text"],
+  input[type="email"],
+  input[type="password"],
+  input[type="date"],
+  select,
+  textarea {
+    width: 100%;
+    padding: 11px 14px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--field-bg);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    color: var(--ink);
+    transition: border-color .2s, box-shadow .2s;
+    outline: none;
+    appearance: none;
+  }
+
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--accent2);
+    box-shadow: 0 0 0 3px rgba(43,82,120,.12);
+  }
+
+  textarea { resize: vertical; min-height: 110px; line-height: 1.6; }
+
+  /* Custom select arrow */
+  .select-wrap { position: relative; }
+  .select-wrap::after {
+    content: '';
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    border: 5px solid transparent;
+    border-top-color: var(--muted);
+    pointer-events: none;
+    margin-top: 3px;
+  }
+  .select-wrap select { padding-right: 36px; cursor: pointer; }
+
+  /* ── Radio & Checkbox groups ── */
+  .option-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 2px;
+  }
+
+  .opt {
+    position: relative;
+  }
+
+  .opt input { position: absolute; opacity: 0; width: 0; height: 0; }
+
+  .opt label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 16px;
+    border: 1px solid var(--border);
+    border-radius: 99px;
+    font-size: 14px;
+    font-weight: 400;
+    color: var(--ink);
+    cursor: pointer;
+    transition: border-color .18s, background .18s, color .18s;
+    background: var(--field-bg);
+    user-select: none;
+  }
+
+  .opt label::before {
+    content: '';
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    border: 2px solid var(--border);
+    transition: border-color .18s, background .18s;
+    flex-shrink: 0;
+  }
+
+  .opt input:checked + label {
+    border-color: var(--accent);
+    background: #fcf0ee;
+    color: var(--accent);
+  }
+
+  .opt input:checked + label::before {
+    border-color: var(--accent);
+    background: var(--accent);
+  }
+
+  /* checkboxes: square dot */
+  .opt.cb label::before { border-radius: 3px; }
+
+  /* ── Divider ── */
+  .section-divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 32px 0 20px;
+  }
+
+  .section-divider span {
+    font-family: 'Playfair Display', serif;
+    font-size: 15px;
+    font-style: italic;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  .section-divider::before,
+  .section-divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* ── Submit ── */
+  .submit-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 40px;
+    padding-top: 28px;
+    border-top: 1px solid var(--border);
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+
+  .submit-row p {
+    font-size: 12px;
+    color: var(--muted);
+    max-width: 340px;
+    line-height: 1.5;
+  }
+
+  .submit-row p a { color: var(--accent2); text-decoration: none; }
+
+  .btn-submit {
+    padding: 14px 40px;
+    background: var(--ink);
+    color: #fff;
+    border: none;
+    border-radius: var(--radius);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    transition: background .2s, transform .15s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .btn-submit::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--accent);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform .3s ease;
+    z-index: 0;
+  }
+
+  .btn-submit:hover::after { transform: scaleX(1); }
+  .btn-submit:hover { transform: translateY(-1px); }
+  .btn-submit span { position: relative; z-index: 1; }
+
+  /* ── Toast ── */
+  .toast {
+    display: none;
+    position: fixed;
+    bottom: 32px;
+    right: 32px;
+    background: var(--ink);
+    color: #fff;
+    padding: 14px 24px;
+    border-radius: var(--radius);
+    font-size: 14px;
+    box-shadow: 0 8px 32px rgba(0,0,0,.18);
+    z-index: 999;
+    animation: slideUp .3s ease;
+  }
+
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── Stagger reveal ── */
+  .reveal {
+    opacity: 0;
+    transform: translateY(16px);
+    animation: reveal .5s ease forwards;
+  }
+
+  @keyframes reveal {
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .r1 { animation-delay: .05s; }
+  .r2 { animation-delay: .12s; }
+  .r3 { animation-delay: .18s; }
+  .r4 { animation-delay: .24s; }
+  .r5 { animation-delay: .30s; }
+  .r6 { animation-delay: .36s; }
+  .r7 { animation-delay: .42s; }
+</style>
+</head>
+<body>
+
+<div class="page-wrap">
+
+  <!-- Header -->
+  <header class="form-header reveal r1">
+    <div class="badge">
+      <svg viewBox="0 0 24 24"><path d="M12 3L1 9l4 2.18V15c0 3.31 3.13 6 7 6s7-2.69 7-6v-3.82L20 9.4V17h2V9L12 3zm5 9.99l-5 2.73-5-2.73v-1.73l5 2.73 5-2.73v1.73z"/></svg>
+    </div>
+    <div class="header-text">
+      <h1>Student Registration</h1>
+      <p>Academic Enrollment Portal &nbsp;·&nbsp; All fields marked <span style="color:#c8402f">*</span> are required</p>
+    </div>
+    <div class="year-tag">2025</div>
+  </header>
+
+  <form id="regForm" novalidate>
+
+    <!-- Profile photo -->
+    <div class="avatar-row reveal r2">
+      <div class="avatar-preview" id="avatarPreview">
+        <svg viewBox="0 0 24 24"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg>
+        <img id="avatarImg" src="" alt="Preview">
+      </div>
+      <div class="avatar-info">
+        <label for="avatarInput">Upload Photo</label>
+        <input type="file" id="avatarInput" accept="image/*">
+        <small>JPG, PNG or WEBP &nbsp;·&nbsp; Max 2 MB &nbsp;·&nbsp; Passport-style recommended</small>
+      </div>
+    </div>
+
+    <!-- Section: Personal -->
+    <div class="section-divider reveal r2"><span>Personal Information</span></div>
+
+    <div class="grid2">
+
+      <div class="field reveal r3">
+        <label>Full Name <span>*</span></label>
+        <input type="text" name="fullName" placeholder="e.g. Sarah Ahmed" required>
+      </div>
+
+      <div class="field reveal r3">
+        <label>ID Card No <span>*</span></label>
+        <input type="text" name="idCard" placeholder="e.g. 35202-1234567-8" required>
+      </div>
+
+      <div class="field reveal r3">
+        <label>Email Address <span>*</span></label>
+        <input type="email" name="email" placeholder="student@university.edu" required>
+      </div>
+
+      <div class="field reveal r3">
+        <label>Date of Birth <span>*</span></label>
+        <input type="date" name="dob" required>
+      </div>
+
+      <div class="field reveal r4">
+        <label>Password <span>*</span></label>
+        <input type="password" name="password" placeholder="Min. 8 characters" required>
+      </div>
+
+      <div class="field reveal r4">
+        <label>City <span>*</span></label>
+        <div class="select-wrap">
+          <select name="city" required>
+            <option value="" disabled selected>Select your city</option>
+            <option>Karachi</option>
+            <option>Lahore</option>
+            <option>Islamabad</option>
+            <option>Rawalpindi</option>
+            <option>Peshawar</option>
+            <option>Quetta</option>
+            <option>Multan</option>
+            <option>Faisalabad</option>
+            <option>Hyderabad</option>
+            <option>Other</option>
+          </select>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Gender -->
+    <div class="section-divider reveal r4"><span>Gender</span></div>
+
+    <div class="field reveal r4">
+      <label>Select Gender <span>*</span></label>
+      <div class="option-group">
+        <div class="opt">
+          <input type="radio" name="gender" id="gMale" value="Male" required>
+          <label for="gMale">Male</label>
+        </div>
+        <div class="opt">
+          <input type="radio" name="gender" id="gFemale" value="Female">
+          <label for="gFemale">Female</label>
+        </div>
+        <div class="opt">
+          <input type="radio" name="gender" id="gOther" value="Other">
+          <label for="gOther">Prefer not to say</label>
+        </div>
+      </div>
+    </div>
+
+    <!-- Hobbies -->
+    <div class="section-divider reveal r5"><span>Hobbies &amp; Interests</span></div>
+
+    <div class="field reveal r5">
+      <label>Select all that apply</label>
+      <div class="option-group">
+        <div class="opt cb"><input type="checkbox" name="hobby" id="hRead" value="Reading"><label for="hRead">Reading</label></div>
+        <div class="opt cb"><input type="checkbox" name="hobby" id="hSport" value="Sports"><label for="hSport">Sports</label></div>
+        <div class="opt cb"><input type="checkbox" name="hobby" id="hMusic" value="Music"><label for="hMusic">Music</label></div>
+        <div class="opt cb"><input type="checkbox" name="hobby" id="hCode" value="Coding"><label for="hCode">Coding</label></div>
+        <div class="opt cb"><input type="checkbox" name="hobby" id="hArt" value="Art"><label for="hArt">Art &amp; Design</label></div>
+        <div class="opt cb"><input type="checkbox" name="hobby" id="hTravel" value="Travel"><label for="hTravel">Travel</label></div>
+        <div class="opt cb"><input type="checkbox" name="hobby" id="hPhoto" value="Photography"><label for="hPhoto">Photography</label></div>
+      </div>
+    </div>
+
+    <!-- Comment -->
+    <div class="section-divider reveal r6"><span>Additional Information</span></div>
+
+    <div class="field reveal r6">
+      <label>Comments / Remarks</label>
+      <textarea name="comment" placeholder="Any special requirements, academic background notes, or questions for the admissions team…"></textarea>
+    </div>
+
+    <!-- Submit -->
+    <div class="submit-row reveal r7">
+      <p>By submitting, you agree to our <a href="#">Terms of Enrolment</a> and confirm that all provided information is accurate.</p>
+      <button type="submit" class="btn-submit"><span>Submit Application &rarr;</span></button>
+    </div>
+
+  </form>
+</div>
+
+<div class="toast" id="toast">✓ &nbsp;Application submitted successfully!</div>
+
+<script>
+  /* Avatar preview */
+  const avatarInput = document.getElementById('avatarInput');
+  const avatarImg   = document.getElementById('avatarImg');
+  const placeholder = document.querySelector('#avatarPreview svg');
+
+  avatarInput.addEventListener('change', () => {
+    const file = avatarInput.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = e => {
+      avatarImg.src = e.target.result;
+      avatarImg.style.display = 'block';
+      placeholder.style.display = 'none';
+    };
+    reader.readAsDataURL(file);
+  });
+
+  /* Form submit */
+  document.getElementById('regForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const toast = document.getElementById('toast');
+    toast.style.display = 'block';
+    setTimeout(() => { toast.style.display = 'none'; }, 3500);
+  });
+</script>
+</body>
+</html>
